@@ -249,7 +249,7 @@ inline void LoadDummyKey(inout uint key)
 inline KeyStruct LoadKeysWGE16(uint gtid, uint waveSize, uint partIndex)
 {
     KeyStruct keys;
-    [unroll]
+    //[unroll]
     for (uint i = 0, t = DeviceOffsetWGE16(gtid, waveSize, partIndex);
         i < KEYS_PER_THREAD;
         ++i, t += waveSize)
@@ -262,7 +262,7 @@ inline KeyStruct LoadKeysWGE16(uint gtid, uint waveSize, uint partIndex)
 inline KeyStruct LoadKeysWLT16(uint gtid, uint waveSize, uint partIndex, uint serialIterations)
 {
     KeyStruct keys;
-    [unroll]
+    //[unroll]
     for (uint i = 0, t = DeviceOffsetWLT16(gtid, waveSize, partIndex, serialIterations);
         i < KEYS_PER_THREAD;
         ++i, t += waveSize * serialIterations)
@@ -275,7 +275,7 @@ inline KeyStruct LoadKeysWLT16(uint gtid, uint waveSize, uint partIndex, uint se
 inline KeyStruct LoadKeysPartialWGE16(uint gtid, uint waveSize, uint partIndex)
 {
     KeyStruct keys;
-    [unroll]
+    //[unroll]
     for (uint i = 0, t = DeviceOffsetWGE16(gtid, waveSize, partIndex);
         i < KEYS_PER_THREAD;
         ++i, t += waveSize)
@@ -291,7 +291,7 @@ inline KeyStruct LoadKeysPartialWGE16(uint gtid, uint waveSize, uint partIndex)
 inline KeyStruct LoadKeysPartialWLT16(uint gtid, uint waveSize, uint partIndex, uint serialIterations)
 {
     KeyStruct keys;
-    [unroll]
+    //[unroll]
     for (uint i = 0, t = DeviceOffsetWLT16(gtid, waveSize, partIndex, serialIterations);
         i < KEYS_PER_THREAD;
         ++i, t += waveSize * serialIterations)
@@ -316,7 +316,7 @@ inline uint WaveFlagsWLT16(uint waveSize)
 
 inline void WarpLevelMultiSplitWGE16(uint key, inout uint4 waveFlags)
 {
-    [unroll]
+    //[unroll]
     for (uint k = 0; k < RADIX_LOG; ++k)
     {
         const uint currentBit = 1 << k + e_radixShift;
@@ -352,7 +352,7 @@ inline uint2 CountBitsWGE16(uint waveSize, uint ltMask, uint4 waveFlags)
 
 inline void WarpLevelMultiSplitWLT16(uint key, inout uint waveFlags)
 {
-    [unroll]
+    //[unroll]
     for (uint k = 0; k < RADIX_LOG; ++k)
     {
         const bool t = key >> (k + e_radixShift) & 1;
@@ -369,7 +369,7 @@ inline OffsetStruct RankKeysWGE16(
     const uint initialFlags = WaveFlagsWGE16(waveSize);
     const uint ltMask = (1U << (WaveGetLaneIndex() & 31)) - 1;
     
-    [unroll]
+    //[unroll]
     for (uint i = 0; i < KEYS_PER_THREAD; ++i)
     {
         uint4 waveFlags = initialFlags;
@@ -394,7 +394,7 @@ inline OffsetStruct RankKeysWLT16(uint waveSize, uint waveIndex, KeyStruct keys,
     const uint ltMask = (1U << WaveGetLaneIndex()) - 1;
     const uint initialFlags = WaveFlagsWLT16(waveSize);
     
-    [unroll]
+    //[unroll]
     for (uint i = 0; i < KEYS_PER_THREAD; ++i)
     {
         uint waveFlags = initialFlags;
@@ -516,7 +516,7 @@ inline void UpdateOffsetsWGE16(
     if (gtid >= waveSize)
     {
         const uint t = getWaveIndex(gtid, waveSize) * RADIX;
-        [unroll]
+        //[unroll]
         for (uint i = 0; i < KEYS_PER_THREAD; ++i)
         {
             const uint t2 = ExtractDigit(keys.k[i]);
@@ -525,7 +525,7 @@ inline void UpdateOffsetsWGE16(
     }
     else
     {
-        [unroll]
+        //[unroll]
         for (uint i = 0; i < KEYS_PER_THREAD; ++i)
             offsets.o[i] += g_d[ExtractDigit(keys.k[i])];
     }
@@ -541,7 +541,7 @@ inline void UpdateOffsetsWLT16(
     if (gtid >= waveSize * serialIterations)
     {
         const uint t = getWaveIndex(gtid, waveSize) / serialIterations * HALF_RADIX;
-        [unroll]
+        //[unroll]
         for (uint i = 0; i < KEYS_PER_THREAD; ++i)
         {
             const uint t2 = ExtractPackedIndex(keys.k[i]);
@@ -550,7 +550,7 @@ inline void UpdateOffsetsWLT16(
     }
     else
     {
-        [unroll]
+        //[unroll]
         for (uint i = 0; i < KEYS_PER_THREAD; ++i)
             offsets.o[i] += ExtractPackedValue(g_d[ExtractPackedIndex(keys.k[i])], keys.k[i]);
     }
@@ -558,7 +558,7 @@ inline void UpdateOffsetsWLT16(
 
 inline void ScatterKeysShared(OffsetStruct offsets, KeyStruct keys)
 {
-    [unroll]
+    //[unroll]
     for (uint i = 0; i < KEYS_PER_THREAD; ++i)
         g_d[offsets.o[i]] = keys.k[i];
 }
@@ -641,7 +641,7 @@ inline void ScatterPairsKeyPhaseAscending(
     uint gtid,
     inout DigitStruct digits)
 {
-    [unroll]
+    //[unroll]
     for (uint i = 0, t = gtid; i < KEYS_PER_THREAD; ++i, t += D_DIM)
     {
         digits.d[i] = ExtractDigit(g_d[t]);
@@ -655,7 +655,7 @@ inline void ScatterPairsKeyPhaseDescending(
 {
     if (e_radixShift == 24)
     {
-        [unroll]
+        //[unroll]
         for (uint i = 0, t = gtid; i < KEYS_PER_THREAD; ++i, t += D_DIM)
         {
             digits.d[i] = ExtractDigit(g_d[t]);
@@ -674,7 +674,7 @@ inline void LoadPayloadsWGE16(
     uint partIndex,
     inout KeyStruct payloads)
 {
-    [unroll]
+    //[unroll]
     for (uint i = 0, t = DeviceOffsetWGE16(gtid, waveSize, partIndex);
         i < KEYS_PER_THREAD;
         ++i, t += waveSize)
@@ -690,7 +690,7 @@ inline void LoadPayloadsWLT16(
     uint serialIterations,
     inout KeyStruct payloads)
 {
-    [unroll]
+    //[unroll]
     for (uint i = 0, t = DeviceOffsetWLT16(gtid, waveSize, partIndex, serialIterations);
         i < KEYS_PER_THREAD;
         ++i, t += waveSize * serialIterations)
@@ -701,7 +701,7 @@ inline void LoadPayloadsWLT16(
 
 inline void ScatterPayloadsAscending(uint gtid, DigitStruct digits)
 {
-    [unroll]
+    //[unroll]
     for (uint i = 0, t = gtid; i < KEYS_PER_THREAD; ++i, t += D_DIM)
         WritePayload(g_d[digits.d[i] + PART_SIZE] + t, t);
 }
@@ -710,7 +710,7 @@ inline void ScatterPayloadsDescending(uint gtid, DigitStruct digits)
 {
     if (e_radixShift == 24)
     {
-        [unroll]
+        //[unroll]
         for (uint i = 0, t = gtid; i < KEYS_PER_THREAD; ++i, t += D_DIM)
             WritePayload(DescendingIndex(g_d[digits.d[i] + PART_SIZE] + t), t);
     }
@@ -811,7 +811,7 @@ inline void ScatterPairsKeyPhaseAscendingPartial(
     uint finalPartSize,
     inout DigitStruct digits)
 {
-    [unroll]
+    //[unroll]
     for (uint i = 0, t = gtid; i < KEYS_PER_THREAD; ++i, t += D_DIM)
     {
         if (t < finalPartSize)
@@ -829,7 +829,7 @@ inline void ScatterPairsKeyPhaseDescendingPartial(
 {
     if (e_radixShift == 24)
     {
-        [unroll]
+        //[unroll]
         for (uint i = 0, t = gtid; i < KEYS_PER_THREAD; ++i, t += D_DIM)
         {
             if (t < finalPartSize)
@@ -851,7 +851,7 @@ inline void LoadPayloadsPartialWGE16(
     uint partIndex,
     inout KeyStruct payloads)
 {
-    [unroll]
+    //[unroll]
     for (uint i = 0, t = DeviceOffsetWGE16(gtid, waveSize, partIndex);
         i < KEYS_PER_THREAD;
         ++i, t += waveSize)
@@ -868,7 +868,7 @@ inline void LoadPayloadsPartialWLT16(
     uint serialIterations,
     inout KeyStruct payloads)
 {
-    [unroll]
+    //[unroll]
     for (uint i = 0, t = DeviceOffsetWLT16(gtid, waveSize, partIndex, serialIterations);
         i < KEYS_PER_THREAD;
         ++i, t += waveSize * serialIterations)
@@ -883,7 +883,7 @@ inline void ScatterPayloadsAscendingPartial(
     uint finalPartSize,
     DigitStruct digits)
 {
-    [unroll]
+    //[unroll]
     for (uint i = 0, t = gtid; i < KEYS_PER_THREAD; ++i, t += D_DIM)
     {
         if (t < finalPartSize)
@@ -898,7 +898,7 @@ inline void ScatterPayloadsDescendingPartial(
 {
     if (e_radixShift == 24)
     {
-        [unroll]
+        //[unroll]
         for (uint i = 0, t = gtid; i < KEYS_PER_THREAD; ++i, t += D_DIM)
         {
             if (t < finalPartSize)

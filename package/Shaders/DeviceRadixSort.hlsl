@@ -39,10 +39,11 @@ groupshared uint g_scan[SCAN_DIM];  //Shared memory for the scan
 //INIT KERNEL
 //*****************************************************************************
 //Clear the global histogram, as we will be adding to it atomically
-[numthreads(1024, 1, 1)]
-void InitDeviceRadixSort(int3 id : SV_DispatchThreadID)
+[numthreads(256, 1, 1)]
+void InitDeviceRadixSort(uint3 gtid : SV_GroupThreadID, uint3 gid : SV_GroupID)
 {
-    b_globalHist[id.x] = 0;
+    uint id = gtid.x + gid.x * 256;
+    b_globalHist[id] = 0;
 }
 
 //*****************************************************************************

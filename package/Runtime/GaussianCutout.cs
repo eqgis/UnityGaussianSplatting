@@ -3,6 +3,8 @@
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using System.Runtime.InteropServices;
+using System.Diagnostics.CodeAnalysis;
 
 namespace GaussianSplatting.Runtime
 {
@@ -19,8 +21,25 @@ namespace GaussianSplatting.Runtime
 
         public struct ShaderData // match GaussianCutoutShaderData in CS
         {
-            public Matrix4x4 matrix;
-            public uint typeAndFlags;
+            public uint TypeAndFlags;
+
+            // Matrix4x4 is problematic on older GPUs
+            // public Matrix4x4 Matrix;
+            public Vector4 m_row0;
+            public Vector4 m_row1;
+            public Vector4 m_row2;
+            public Vector4 m_row3;
+
+            public Matrix4x4 Matrix
+            {
+                set
+                {
+                    m_row0 = value.GetRow(0);
+                    m_row1 = value.GetRow(1);
+                    m_row2 = value.GetRow(2);
+                    m_row3 = value.GetRow(3);
+                }
+            }
         }
 
         public static ShaderData GetShaderData(GaussianCutout self, Matrix4x4 rendererMatrix)
@@ -29,12 +48,12 @@ namespace GaussianSplatting.Runtime
             if (self && self.isActiveAndEnabled)
             {
                 var tr = self.transform;
-                sd.matrix = tr.worldToLocalMatrix * rendererMatrix;
-                sd.typeAndFlags = ((uint)self.m_Type) | (self.m_Invert ? 0x100u : 0u);
+                sd.Matrix = tr.worldToLocalMatrix * rendererMatrix;
+                sd.TypeAndFlags = ((uint)self.m_Type) | (self.m_Invert ? 0x100u : 0u);
             }
             else
             {
-                sd.typeAndFlags = ~0u;
+                sd.TypeAndFlags = ~0u;
             }
             return sd;
         }

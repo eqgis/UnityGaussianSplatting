@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-#define GROUP_SIZE 1024
+#define GROUP_SIZE 512
 
 #pragma kernel CSSetIndices
 #pragma kernel CSCalcDistances
@@ -95,8 +95,14 @@ uint _SplatCutoutsCount;
 
 struct GaussianCutoutShaderData // match GaussianCutout.ShaderData in C#
 {
-    float4x4 mat;
     uint typeAndFlags;
+
+    // float4x4 is problematic on older GPUs (see Pixel 4a)
+    // float4x4 mat;
+    float4 m_row0;
+    float4 m_row1;
+    float4 m_row2;
+    float4 m_row3;
 };
 StructuredBuffer<GaussianCutoutShaderData> _SplatCutouts;
 
@@ -172,7 +178,8 @@ bool IsSplatCut(float3 pos)
             continue;
         bool invert = (cutData.typeAndFlags & 0xFF00) != 0;
 
-        float3 cutoutPos = mul(cutData.mat, float4(pos, 1)).xyz;
+        float4x4 mat = float4x4(cutData.m_row0, cutData.m_row1, cutData.m_row2, cutData.m_row3);
+        float3 cutoutPos = mul(mat, float4(pos, 1)).xyz;
         if (type == SPLAT_CUTOUT_TYPE_ELLIPSOID)
         {
             if (dot(cutoutPos, cutoutPos) <= 1) return invert;

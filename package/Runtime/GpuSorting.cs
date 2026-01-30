@@ -170,7 +170,7 @@ namespace GaussianSplatting.Runtime
 
             //Clear the global histogram
             cmd.SetComputeBufferParam(m_CS, m_kernelInitDeviceRadixSort, "b_globalHist", args.resources.globalHistBuffer);
-            cmd.DispatchCompute(m_CS, m_kernelInitDeviceRadixSort, 1, 1, 1);
+            cmd.DispatchCompute(m_CS, m_kernelInitDeviceRadixSort, 4, 1, 1);
 
             // Execute the sort algorithm in 8-bit increments
             for (constants.radixShift = 0; constants.radixShift < 32; constants.radixShift += DEVICE_RADIX_SORT_BITS)
